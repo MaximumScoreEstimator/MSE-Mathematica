@@ -158,8 +158,9 @@ Cell[BoxData[{
     "\"\<import.nb\>\"", ",", "\"\<export.nb\>\"", ",", "\"\<payoff.nb\>\"", 
      ",", "\"\<matching.nb\>\"", ",", "\"\<inequalities.nb\>\"", ",", 
      "\"\<dataArray.nb\>\"", ",", "\"\<objective.nb\>\"", ",", 
-     "\"\<PSO.nb\>\"", ",", "\"\<maximize.nb\>\"", ",", 
-     "\"\<confidence.nb\>\"", ",", "\"\<modifydata.nb\>\""}], "}"}]}], 
+     "\"\<PSO.nb\>\"", ",", "\"\<maximize.nb\>\"", ",",
+     "\"\<smoothed.nb\>\"", ",", "\"\<confidence.nb\>\"", ",",
+     "\"\<modifydata.nb\>\""}], "}"}]}],
   ";"}]}], "Input",
  InitializationCell->True,
  CellChangeTimes->{{3.6303037520138693`*^9, 3.6303038372638693`*^9}, {
@@ -205,8 +206,8 @@ Cell[BoxData[
     "\"\<import.m\>\"", ",", "\"\<export.m\>\"", ",", "\"\<payoff.m\>\"", 
      ",", "\"\<matching.m\>\"", ",", "\"\<inequalities.m\>\"", ",", 
      "\"\<dataArray.m\>\"", ",", "\"\<objective.m\>\"", ",", "\"\<PSO.m\>\"", 
-     ",", "\"\<maximize.m\>\"", ",", "\"\<confidence.m\>\"", ",", 
-     "\"\<modifydata.m\>\""}], "}"}]}], ";"}]], "Input",
+     ",", "\"\<maximize.m\>\"", ",", "\"\<smoothed.m\>\"", ",",
+     "\"\<confidence.m\>\"", ",", "\"\<modifydata.m\>\""}], "}"}]}], ";"}]], "Input",
  InitializationCell->True,
  CellChangeTimes->{{3.6260891229861107`*^9, 3.626089126255642*^9}, {
    3.626089237157424*^9, 3.6260893225148787`*^9}, {3.6261696813774786`*^9, 
