@@ -269,13 +269,111 @@ predicts.
 
 - This is a **different estimator**, not a drop-in fix for DE. It has
   root-n asymptotics (Horowitz 1992) rather than cube-root (Manski 1975,
-  Kim & Pollard 1990); confidence regions computed by
+  Kim & Pollard 1990); confidence regions computed by the existing
   `pointIdentifiedCR` are calibrated for the **un-smoothed** estimator
-  and should not be used directly with `maximizeSmoothed`.
+  and should not be used directly with `maximizeSmoothed`. The matching
+  CR procedure for the smoothed estimator is `smoothedCR`, described in
+  §4.7 below.
 - A `FindMaximum::lstol` warning at the smallest bandwidth is expected
   and benign — at h ~ h0/8, the smoothed objective is nearly the step
   function and line search saturates. The returned beta is the best
   point found.
+
+## 4.7 Horowitz (1992) plug-in CR — `smoothedCR`
+
+### Derivation
+
+The smoothed objective `S_n(beta) = Sum_i K(u_i)` with `u_i = (d_i . [c1,
+beta]) / h` is smooth in beta, so a Taylor expansion of the FOC at the
+true beta_0 gives the M-estimator sandwich:
+
+```
+beta_hat - beta_0  ≈  A_n^{-1} . grad S_n(beta_0)
+
+A_n = - d^2 S_n / d beta^2 = (1/h^2) Sum_i u_i phi(u_i) g_i g_i^T   (≡ "Hessian")
+V_n = sample var of grad S_n = (1/h^2) Sum_i phi(u_i)^2 g_i g_i^T   (≡ "score variance")
+
+Var(beta_hat) ≈ A_n^{-1} V_n A_n^{-1}
+```
+
+Writing without the `1/h^2` prefactor for clarity (`H = h^2 A_n`,
+`B = h^2 V_n`):
+
+```
+  H = Sum_i u_i phi(u_i) g_i g_i^T
+  B = Sum_i phi(u_i)^2 g_i g_i^T
+  Sigma = h^2 H^{-1} B H^{-1}
+```
+
+with `phi` = standard-normal PDF and `g_i = dataArray[[i, 2;;]]`.
+
+This is the Horowitz (1992) plug-in sandwich, equivalent to the textbook
+M-estimator variance for `S_n`. The 95% Wald CI for `beta_j` is
+`beta_hat_j ± 1.96 * Sqrt[Sigma_{j,j}]`.
+
+### Public API
+
+| Symbol | Signature | Purpose |
+| --- | --- | --- |
+| `smoothedSandwich` | `[dataArray, h, beta]` | The covariance matrix `Sigma`. |
+| `smoothedCR` | `[dataArray, beta, opts]` | Wald-type CIs, SEs, and diagnostic eigenvalues of `H`. Returns an Association. |
+
+`smoothedCR` accepts `Bandwidth -> Automatic | numeric` (default:
+`defaultSmoothBandwidth[dataArray]` ≡ `h_0 = sigma * n^(-1/5)`),
+`ConfidenceLevel -> 0.95` (default), and `PrintFlag -> True/False`.
+Returns the keys `beta, h, Sigma, SE, CI, ConfidenceLevel, Hessian,
+HessianEigenvalues`.
+
+### Example
+
+```mathematica
+sol = maximizeSmoothed[dataArray, noAttr];
+betaHat = sol[[2]];
+cr = smoothedCR[dataArray, betaHat];   (* uses h_0 *)
+cr["CI"]                                (* {{lo1, hi1}, {lo2, hi2}, ...} *)
+cr["SE"]                                (* marginal standard errors *)
+```
+
+### Empirical result (round1m1-1.xls.pre.dat, n=30625, k=2)
+
+beta_hat from `maximizeSmoothed` was `{3.665, 2.717}`. The 95% CIs are
+bandwidth-sensitive:
+
+| Bandwidth | SE(beta_1) | SE(beta_2) | CI(beta_1) | CI(beta_2) | H eigenvalues |
+| --- | ---: | ---: | --- | --- | --- |
+| `h_0`   = 0.328 (default) | 0.170 | 0.144 | [3.33, 4.00] | [2.44, 3.00] | {6.46, 2.16} |
+| `h_0/8` = 0.041 (anneal end) | 0.068 | 0.095 | [3.53, 3.80] | [2.53, 2.90] | {1.17, 0.18} |
+| `4 h_0` = 1.312 (oversmoothed) | 0.056 | 0.046 | [3.56, 3.77] | [2.63, 2.81] | {150.8, 94.3} |
+
+Notes:
+
+- The Hessian is positive-definite at all three bandwidths on this
+  dataset (all eigenvalues > 0), so the asymptotic CI is well-defined.
+- Smaller `h` gives smaller `H` eigenvalues (each `phi(u_i)` is small
+  when `|u_i|` is large) and the CI behavior is harder to interpret.
+  Horowitz's theory uses an MSE-optimal `h ~ n^(-1/5)` — `h_0` is the
+  recommended default.
+- The CIs from `smoothedCR` cover only the **smoothed** estimator's
+  asymptotic distribution. The unsmoothed Manski estimator has cube-root
+  asymptotics and an *identified set*, both of which `pointIdentifiedCR`
+  is designed for; the two CRs answer different questions and should not
+  be compared point-by-point.
+
+### Caveats
+
+- **Bias.** The CIs assume the smoothing bias is negligible (i.e.
+  undersmoothing or known bias correction). At `h = h_0`, this assumes
+  the `n^(-2/5)`-order bias for a 2nd-order kernel. If precise bias
+  correction is required, replace the kernel with Horowitz's 4th-order
+  variant.
+- **Hessian PD-ness.** If `HessianEigenvalues` includes a non-positive
+  value, `smoothedCR` prints a warning. This typically means `h` is too
+  small (most `phi(u_i)` near zero) or `beta` is not actually a local
+  maximizer of the smoothed objective.
+- **Joint regions.** `smoothedCR` reports marginal Wald intervals only.
+  For a joint ellipsoid use `Sigma` directly:
+  `(beta - beta_hat)^T Sigma^{-1} (beta - beta_hat) <= ChiSquare(k,
+  1-alpha)`.
 
 ## 5. Recommendation
 

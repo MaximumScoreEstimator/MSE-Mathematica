@@ -236,6 +236,107 @@ Information[maximizeSmoothed,LongForm->False]"
  InitializationCell->True,
  Background->RGBColor[0.88, 1, 0.88]]
 
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["smoothedSandwich[dataArray, h, beta]", "Subsection"],
+
+Cell[TextData["\
+(*********************************************************************************)
+(*       smoothedSandwich - Horowitz (1992) plug-in sandwich variance            *)
+(*********************************************************************************)
+ClearAll[smoothedSandwich];
+smoothedSandwich::usage=\"smoothedSandwich[dataArray,h,beta] returns the plug-in sandwich variance matrix Sigma for the smoothed maximum-score estimator at parameter beta with bandwidth h. Formula: H=Sum_i u_i phi(u_i) g_i g_i^T, B=Sum_i phi(u_i)^2 g_i g_i^T (with u_i=d_i.[coefficient1,beta]/h, g_i=dataArray[[i,2;;]]); Sigma = h^2 H^{-1} B H^{-1}. See doc_max.md for derivation and caveats.\";
+smoothedSandwich[dataArray_,h_?NumericQ,beta_List]:=Module[
+{coefs,prods,us,phis,dminus,weightsH,weightsB,Hntot,Bntot,Hinv,sigma,hN},
+hN=N[h];
+coefs=Prepend[N@beta,N@coefficient1];
+prods=dataArray.coefs;
+us=prods/hN;
+phis=Exp[-us^2/2.]/Sqrt[2. Pi];
+dminus=dataArray[[All,2;;-1]];
+weightsH=us*phis;
+Hntot=Transpose[dminus].(weightsH*dminus);
+weightsB=phis^2;
+Bntot=Transpose[dminus].(weightsB*dminus);
+Hinv=Inverse[N@Hntot];
+sigma=hN^2 (Hinv.Bntot.Hinv);
+sigma
+];
+Information[smoothedSandwich,LongForm->False]"
+], "Input",
+ InitializationCell->True,
+ Background->RGBColor[0.88, 1, 0.88]]
+
+}, Open  ]],
+
+Cell[CellGroupData[{
+
+Cell["smoothedCR[dataArray, beta, opts]", "Subsection"],
+
+Cell[TextData["\
+(*********************************************************************************)
+(*       smoothedCR - Wald-type marginal confidence intervals                    *)
+(*********************************************************************************)
+ClearAll[smoothedCR];
+Options[smoothedCR]={
+\"ConfidenceLevel\"->0.95,
+\"Bandwidth\"->Automatic,
+\"PrintFlag\"->True
+};
+smoothedCR::usage=\"smoothedCR[dataArray,beta,opts] returns Wald-type marginal confidence intervals per beta-component for the smoothed maximum-score estimator, using the Horowitz (1992) plug-in sandwich variance from smoothedSandwich. Returns an Association with keys: beta, h, Sigma, SE, CI, ConfidenceLevel, Hessian, HessianEigenvalues. Options: ConfidenceLevel->0.95, Bandwidth->Automatic (defaults to defaultSmoothBandwidth[dataArray]), PrintFlag->True.\";
+smoothedCR[dataArray_,beta_List,OptionsPattern[]]:=Module[
+{conf,bw,pf,alpha,z,h,sigma,ses,ciList,k,evals,
+coefs,prods,us,phis,dminus,weightsH,Hntot,hN},
+conf=OptionValue[\"ConfidenceLevel\"];
+bw=OptionValue[\"Bandwidth\"];
+pf=OptionValue[\"PrintFlag\"];
+
+alpha=1.-conf;
+z=N@Quantile[NormalDistribution[0,1],1.-alpha/2.];
+k=Length[beta];
+
+h=If[bw===Automatic,defaultSmoothBandwidth[dataArray],N@bw];
+
+sigma=smoothedSandwich[dataArray,h,beta];
+ses=Sqrt[Diagonal[sigma]];
+ciList=Table[{beta[[j]]-z ses[[j]],beta[[j]]+z ses[[j]]},{j,k}];
+
+hN=N[h];
+coefs=Prepend[N@beta,N@coefficient1];
+prods=dataArray.coefs;
+us=prods/hN;
+phis=Exp[-us^2/2.]/Sqrt[2. Pi];
+dminus=dataArray[[All,2;;-1]];
+weightsH=us*phis;
+Hntot=Transpose[dminus].(weightsH*dminus);
+evals=N@Eigenvalues[Hntot];
+
+If[pf,
+Print[\"smoothedCR: h = \",h,\",  confidence level = \",conf];
+Print[\"  Hessian eigenvalues: \",evals];
+If[Min[Re[evals]]<=0,Print[\"  WARNING: H has non-positive eigenvalue(s); CI is unreliable. Try a larger Bandwidth.\"]];
+Print[\"  beta = \",beta];
+Print[\"  SE   = \",ses];
+Print[\"  \",100. conf,\"% CI per component:\"];
+Do[Print[\"    beta_\",j,\" in [\",ciList[[j,1]],\",\",ciList[[j,2]],\"]\"],{j,k}]
+];
+
+<|\"beta\"->beta,
+\"h\"->h,
+\"Sigma\"->sigma,
+\"SE\"->ses,
+\"CI\"->ciList,
+\"ConfidenceLevel\"->conf,
+\"Hessian\"->Hntot,
+\"HessianEigenvalues\"->evals|>
+];
+Information[smoothedCR,LongForm->False]"
+], "Input",
+ InitializationCell->True,
+ Background->RGBColor[0.88, 1, 0.88]]
+
 }, Open  ]]
 }, Open  ]]
 },
