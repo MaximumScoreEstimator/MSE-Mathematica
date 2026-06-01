@@ -177,3 +177,116 @@ Grid[objectiveV[dataArray,Sequence@@reverseorder],Frame->All]
 {exactScore,reverseorder,totalIneqs}
 ];
 Information[maximizeSmoothed,LongForm->False]
+
+
+(* ::Input::Initialization:: *)
+(*********************************************************************************)
+(*       smoothedSandwich - Horowitz (1992) plug-in sandwich variance            *)
+(*********************************************************************************)
+ClearAll[smoothedSandwich];
+smoothedSandwich::usage="smoothedSandwich[dataArray,h,beta] returns the plug-in sandwich variance matrix Sigma for the smoothed maximum-score estimator at parameter beta with bandwidth h. Sigma is the (k x k) estimated covariance of beta_hat (k = noAttr-1).\r
+
+Formula. Let u_i = d_i.[coefficient1, beta]/h, phi = standard-normal PDF, and g_i = dataArray[[i, 2;;]] (the part that multiplies beta). Then\r
+\r
+  H = Sum_i u_i phi(u_i) g_i g_i^T,\r
+  B = Sum_i phi(u_i)^2 g_i g_i^T,\r
+  Sigma = h^2 H^{-1} B H^{-1}.\r
+\r
+This is the textbook M-estimator sandwich applied to S_n(beta) = Sum_i K(u_i): A_n = -d^2 S_n/dbeta^2 = H/h^2 plays the role of the Hessian, and B/h^2 the role of the score variance.\r
+\r
+Caveats. (i) H is positive-definite only asymptotically near a true maximum; in finite samples it may have small or non-positive eigenvalues, especially when h is very small (most phi(u_i) are then ~0). Use a not-too-small h - the centre of the annealing schedule (defaultSmoothBandwidth[dataArray]) is a reasonable choice for inference. (ii) The CIs derived from this Sigma are Wald-type asymptotic intervals based on Horowitz's (1992) theory and assume undersmoothing (negligible bias).";
+smoothedSandwich[dataArray_,h_?NumericQ,beta_List]:=Module[
+{coefs,prods,us,phis,dminus,weightsH,weightsB,Hntot,Bntot,Hinv,sigma,hN},
+hN=N[h];
+coefs=Prepend[N@beta,N@coefficient1];
+prods=dataArray.coefs;
+us=prods/hN;
+phis=Exp[-us^2/2.]/Sqrt[2. Pi];
+dminus=dataArray[[All,2;;-1]];
+weightsH=us*phis;
+Hntot=Transpose[dminus].(weightsH*dminus);
+weightsB=phis^2;
+Bntot=Transpose[dminus].(weightsB*dminus);
+Hinv=Inverse[N@Hntot];
+sigma=hN^2 (Hinv.Bntot.Hinv);
+sigma
+];
+Information[smoothedSandwich,LongForm->False]
+
+
+(* ::Input::Initialization:: *)
+(*********************************************************************************)
+(*       smoothedCR - Wald-type marginal confidence intervals                    *)
+(*********************************************************************************)
+ClearAll[smoothedCR];
+Options[smoothedCR]={
+"ConfidenceLevel"->0.95,
+"Bandwidth"->Automatic,
+"PrintFlag"->True
+};
+smoothedCR::usage="smoothedCR[dataArray,beta,opts] returns Wald-type marginal confidence intervals per beta-component for the smoothed maximum-score estimator, using the Horowitz (1992) plug-in sandwich variance from smoothedSandwich.\r
+
+The point estimate beta should typically be the output of maximizeSmoothed[dataArray, noAttr][[2]].\r
+
+Returns an Association with keys:\r
+  \"beta\"           - point estimate (echoed back)\r
+  \"h\"              - bandwidth used\r
+  \"Sigma\"          - estimated covariance matrix (k x k)\r
+  \"SE\"             - marginal standard errors, Sqrt[Diagonal[Sigma]]\r
+  \"CI\"             - list of {lower,upper} pairs per component\r
+  \"ConfidenceLevel\" - level used\r
+  \"Hessian\"        - the Hessian-like matrix H (for diagnostic)\r
+  \"HessianEigenvalues\" - eigenvalues of H (if any are non-positive, the CI is unreliable; try a larger Bandwidth)\r
+
+Options:\r
+  ConfidenceLevel -> 0.95 (default)\r
+  Bandwidth       -> Automatic (uses defaultSmoothBandwidth[dataArray]) | numeric\r
+  PrintFlag       -> True (default)";
+smoothedCR[dataArray_,beta_List,OptionsPattern[]]:=Module[
+{conf,bw,pf,alpha,z,h,sigma,ses,ciList,k,evals,
+coefs,prods,us,phis,dminus,weightsH,Hntot,hN},
+conf=OptionValue["ConfidenceLevel"];
+bw=OptionValue["Bandwidth"];
+pf=OptionValue["PrintFlag"];
+
+alpha=1.-conf;
+z=N@Quantile[NormalDistribution[0,1],1.-alpha/2.];
+k=Length[beta];
+
+h=If[bw===Automatic,defaultSmoothBandwidth[dataArray],N@bw];
+
+sigma=smoothedSandwich[dataArray,h,beta];
+ses=Sqrt[Diagonal[sigma]];
+ciList=Table[{beta[[j]]-z ses[[j]],beta[[j]]+z ses[[j]]},{j,k}];
+
+(*Diagnostic recomputation of H for eigenvalue check*)
+hN=N[h];
+coefs=Prepend[N@beta,N@coefficient1];
+prods=dataArray.coefs;
+us=prods/hN;
+phis=Exp[-us^2/2.]/Sqrt[2. Pi];
+dminus=dataArray[[All,2;;-1]];
+weightsH=us*phis;
+Hntot=Transpose[dminus].(weightsH*dminus);
+evals=N@Eigenvalues[Hntot];
+
+If[pf,
+Print["smoothedCR: h = ",h,",  confidence level = ",conf];
+Print["  Hessian eigenvalues: ",evals];
+If[Min[Re[evals]]<=0,Print["  WARNING: H has non-positive eigenvalue(s); CI is unreliable. Try a larger Bandwidth."]];
+Print["  beta = ",beta];
+Print["  SE   = ",ses];
+Print["  ",100. conf,"% CI per component:"];
+Do[Print["    beta_",j," in [",ciList[[j,1]],",",ciList[[j,2]],"]"],{j,k}]
+];
+
+<|"beta"->beta,
+"h"->h,
+"Sigma"->sigma,
+"SE"->ses,
+"CI"->ciList,
+"ConfidenceLevel"->conf,
+"Hessian"->Hntot,
+"HessianEigenvalues"->evals|>
+];
+Information[smoothedCR,LongForm->False]
