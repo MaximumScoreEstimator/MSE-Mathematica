@@ -290,3 +290,128 @@ Do[Print["    beta_",j," in [",ciList[[j,1]],",",ciList[[j,2]],"]"],{j,k}]
 "HessianEigenvalues"->evals|>
 ];
 Information[smoothedCR,LongForm->False]
+
+
+(* ::Input::Initialization:: *)
+(*********************************************************************************)
+(*       smoothedSubsamplingCR - Politis-Romano subsampling CR with sqrt(n h)    *)
+(*       normalization (Horowitz 1992 asymptotics for the smoothed estimator)    *)
+(*********************************************************************************)
+ClearAll[smoothedSubsamplingCR];
+Options[smoothedSubsamplingCR]={
+"ConfidenceLevel"->0.95,
+"Bandwidth"->Automatic,
+"PrintFlag"->True,
+"ProgressUpdate"->0,
+"PermuteInvariant"->True,
+"UseSavedGroups"->False,
+"MaximizeOpts"->{}
+};
+smoothedSubsamplingCR::usage="smoothedSubsamplingCR[ssSize, numSubsamples, pointEstimate, groupIDs, dataArray, opts] computes a subsampling confidence region for the smoothed maximum-score estimator. Parallels pointIdentifiedCR in confidence.m but uses sqrt(n h) normalization (Horowitz 1992 root-(n h) asymptotics) instead of n^(1/3) (Manski cube-root).\r
+
+For each of numSubsamples subsamples of ssSize groups, the function (i) extracts the inequalities belonging to those groups via generateRandomSubsample, (ii) computes the per-subsample bandwidth h_m = defaultSmoothBandwidth[ssDataArray] (or uses the fixed Bandwidth option), (iii) runs maximizeSmoothed at that single bandwidth (no annealing inside subsamples, for theoretical clean-ness), and (iv) collects the normalised centred estimate tau_m (beta_m - beta_n) where tau_m = sqrt(m h_m), m being the number of inequalities in the subsample. The (1-alpha)-quantile of these gives the half-width of the CI after dividing by tau_n = sqrt(n h_n).\r
+
+Returns an Association with keys: beta, ssSize, numSubsamples, FullBandwidth, FullTau, SubBandwidths, SubTaus, Estimates, Normalized, SymmetricCI, AsymmetricCI, ConfidenceLevel.\r
+
+Options:\r
+  ConfidenceLevel  -> 0.95 (default)\r
+  Bandwidth        -> Automatic (per-(sub)sample defaultSmoothBandwidth) | numeric (fixed h)\r
+  PrintFlag        -> True (default)\r
+  ProgressUpdate   -> 0 (silent) | k (print every k subsamples)\r
+  PermuteInvariant -> True (default), passed to maximizeSmoothed for each subsample\r
+  UseSavedGroups   -> False (default); if True, reuses the global savedGroups instead of drawing\r
+  MaximizeOpts     -> {} (default); extra options to splice into maximizeSmoothed";
+smoothedSubsamplingCR[ssSize_,numSubsamples_,pointEstimate_,groupIDs_,dataArray_,OptionsPattern[]]:=Module[
+{conf,bwSpec,pf,progress,permInv,useSavedG,maxOpts,
+alpha,k,nFull,hFull,tauFull,
+ssEstimates,ssTaus,subBws,normalized,
+i,nextRandomGroup,nextRandomSubsample,ssDataArray,nSub,hSub,tauSub,ssRes,betaSub,
+symCI,asymCI},
+
+conf=OptionValue["ConfidenceLevel"];
+bwSpec=OptionValue["Bandwidth"];
+pf=OptionValue["PrintFlag"];
+progress=OptionValue["ProgressUpdate"];
+permInv=OptionValue["PermuteInvariant"];
+useSavedG=OptionValue["UseSavedGroups"];
+maxOpts=OptionValue["MaximizeOpts"];
+
+alpha=1.-conf;
+k=Length[pointEstimate];
+nFull=Length[dataArray];
+
+hFull=If[NumericQ[bwSpec],N@bwSpec,defaultSmoothBandwidth[dataArray]];
+tauFull=Sqrt[nFull*hFull];
+
+ssEstimates=ConstantArray[0.,{numSubsamples,k}];
+ssTaus=ConstantArray[0.,numSubsamples];
+subBws=ConstantArray[0.,numSubsamples];
+
+If[useSavedG,
+randomGroups=savedGroups,
+randomGroups=Table[generateRandomGroups[ssSize,groupIDs],{numSubsamples}]
+];
+
+Do[
+nextRandomGroup=randomGroups[[i]];
+nextRandomSubsample=generateRandomSubsample[nextRandomGroup,groupIDs,dataArray];
+ssDataArray=Transpose@nextRandomSubsample;
+nSub=Length[ssDataArray];
+
+hSub=If[bwSpec===Automatic,defaultSmoothBandwidth[ssDataArray],hFull];
+tauSub=Sqrt[nSub*hSub];
+
+ssRes=maximizeSmoothed[ssDataArray,Length[ssDataArray[[1]]],
+"PrintFlag"->False,
+"BandwidthSchedule"->{hSub},
+"PermuteInvariant"->permInv,
+Sequence@@maxOpts];
+betaSub=ssRes[[2]];
+
+ssEstimates[[i]]=betaSub;
+ssTaus[[i]]=tauSub;
+subBws[[i]]=hSub;
+
+If[progress>0&&Mod[i,progress]==0,
+WriteString["stdout","Subsample ",i,"/",numSubsamples,"\n"]],
+{i,1,numSubsamples}];
+
+(*Normalised, centred subsample estimates: tau_m (beta_s - beta_hat), one row per subsample*)
+normalized=Table[ssTaus[[i]]*(ssEstimates[[i]]-pointEstimate),{i,1,numSubsamples}];
+
+(*Symmetric Wald-like CI from |normalized| quantile*)
+symCI=Table[{
+pointEstimate[[j]]-Quantile[Abs[normalized[[All,j]]],1.-alpha]/tauFull,
+pointEstimate[[j]]+Quantile[Abs[normalized[[All,j]]],1.-alpha]/tauFull
+},{j,1,k}];
+
+(*Asymmetric CI from separate alpha/2 and 1-alpha/2 quantiles*)
+asymCI=Table[{
+pointEstimate[[j]]-Quantile[normalized[[All,j]],1.-alpha/2.]/tauFull,
+pointEstimate[[j]]-Quantile[normalized[[All,j]],alpha/2.]/tauFull
+},{j,1,k}];
+
+If[pf,
+Print["smoothedSubsamplingCR completed"];
+Print["  ssSize = ",ssSize,",  numSubsamples = ",numSubsamples];
+Print["  Full-sample h_n = ",hFull,",  tau_n = ",tauFull];
+Print["  Mean per-subsample h_m = ",Mean[subBws],",  Mean tau_m = ",Mean[ssTaus]];
+Print["  Confidence level = ",conf];
+Print["  Symmetric  CI: ",symCI];
+Print["  Asymmetric CI: ",asymCI];
+];
+
+<|"beta"->pointEstimate,
+"ssSize"->ssSize,
+"numSubsamples"->numSubsamples,
+"FullBandwidth"->hFull,
+"FullTau"->tauFull,
+"SubBandwidths"->subBws,
+"SubTaus"->ssTaus,
+"Estimates"->ssEstimates,
+"Normalized"->normalized,
+"SymmetricCI"->symCI,
+"AsymmetricCI"->asymCI,
+"ConfidenceLevel"->conf|>
+];
+Information[smoothedSubsamplingCR,LongForm->False]
