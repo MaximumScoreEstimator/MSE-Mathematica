@@ -375,6 +375,119 @@ Notes:
   `(beta - beta_hat)^T Sigma^{-1} (beta - beta_hat) <= ChiSquare(k,
   1-alpha)`.
 
+## 4.8 Subsampling CR — `smoothedSubsamplingCR`
+
+A Politis–Romano subsampling alternative to the plug-in sandwich. Same
+machinery as `pointIdentifiedCR` (reuses `generateRandomGroups` and
+`generateRandomSubsample` from `confidence.m`), but with the
+**`sqrt(n h)`** rate appropriate for the smoothed estimator instead of
+**`n^(1/3)`** for the un-smoothed.
+
+### Procedure
+
+For each of `numSubsamples` draws:
+
+1. Pick `ssSize` groups uniformly at random via `generateRandomGroups`.
+2. Extract their inequalities into `ssDataArray` (size `m_s`,
+   `noAttr` columns) via `generateRandomSubsample`.
+3. Choose the per-subsample bandwidth `h_s` (`defaultSmoothBandwidth[ssDataArray]`
+   when `Bandwidth -> Automatic`, the user-supplied number otherwise).
+4. Estimate `beta_s` via `maximizeSmoothed[ssDataArray, noAttr, BandwidthSchedule -> {h_s}, ...]`
+   — **single h, no annealing**, so the subsample estimator is the same
+   M-estimator at sample size `m_s`.
+5. Record `tau_s = sqrt(m_s * h_s)` and the centred, normalised vector
+   `tau_s * (beta_s - beta_hat)`.
+
+The (1-α)-quantile of `Abs[tau_s (beta_s - beta_hat)]` gives the
+half-width of the symmetric CI; dividing by `tau_n = sqrt(n * h_n)`
+returns to the β scale.
+
+### Public API
+
+```mathematica
+smoothedSubsamplingCR[
+  ssSize,           (* number of groups per subsample *)
+  numSubsamples,    (* number of subsamples *)
+  pointEstimate,    (* beta_hat from the full sample, length k *)
+  groupIDs,         (* the global from CdataArray *)
+  dataArray,        (* the global from CdataArray *)
+  opts              (* options *)
+]
+```
+
+Options:
+
+```
+ConfidenceLevel  -> 0.95
+Bandwidth        -> Automatic (per-(sub)sample defaultSmoothBandwidth) | numeric
+PrintFlag        -> True
+ProgressUpdate   -> 0 (silent) | k (print every k iterations)
+PermuteInvariant -> True (forwarded to maximizeSmoothed per subsample)
+UseSavedGroups   -> False (if True, reuse the global `savedGroups`)
+MaximizeOpts     -> {} (extra options spliced into maximizeSmoothed)
+```
+
+Returns an Association with keys: `beta`, `ssSize`, `numSubsamples`,
+`FullBandwidth`, `FullTau`, `SubBandwidths`, `SubTaus`, `Estimates`,
+`Normalized`, `SymmetricCI`, `AsymmetricCI`, `ConfidenceLevel`.
+
+### Critical caveat: full and subsample estimators must use the same h-rule
+
+The default `maximizeSmoothed` uses **bandwidth annealing** down to
+`h_0/8`, which is great for point estimation (it approaches the
+un-smoothed argmax) but produces a `beta_hat` that **does not solve the
+FOC at any single h**. The subsamples in `smoothedSubsamplingCR`
+deliberately use a single `h_s`, so for the subsampling distribution to
+have the right reference, the full-sample point estimate must also come
+from a single-h optimisation.
+
+**Recommended workflow:**
+
+```mathematica
+h0 = defaultSmoothBandwidth[dataArray];
+sol = maximizeSmoothed[dataArray, noAttr,
+        "BandwidthSchedule" -> {h0},      (* single-h, matches subsamples *)
+        "PrintFlag" -> False];
+betaHat = sol[[2]];
+
+cr = smoothedSubsamplingCR[12, 200, betaHat, groupIDs, dataArray,
+       "ProgressUpdate" -> 50];
+cr["SymmetricCI"]    (* {{lo1, hi1}, {lo2, hi2}, ...} *)
+cr["AsymmetricCI"]
+```
+
+If you pass an annealed `betaHat`, the asymmetric CI in particular will
+be shifted (all `beta_s - beta_hat` are biased away from zero), and the
+symmetric CI will be inflated.
+
+### Empirical result (round1m1-1.xls.pre.dat, n=30625, k=2, ssSize=12, S=40)
+
+With matched single-h estimation (`h = h_0 = 0.328`):
+
+| | β₁ 95% CI | β₂ 95% CI |
+| --- | --- | --- |
+| `smoothedSubsamplingCR` (Symmetric) | [4.45, 6.02] | [2.80, 3.89] |
+| `smoothedSubsamplingCR` (Asymmetric) | [4.39, 5.54] | [2.53, 3.55] |
+| `smoothedCR` (plug-in sandwich)     | [4.37, 6.10] | [2.86, 3.83] |
+
+The two methods agree to within sub-sampling noise (S=40 is small —
+S=200+ tightens the agreement further). Both report `SE ≈ 0.4` for β₁
+and `SE ≈ 0.25` for β₂, consistent with the smoothed estimator's
+`sqrt(n h) ≈ 100` convergence rate at this dataset.
+
+### When to prefer subsampling vs the sandwich
+
+- **Sandwich (smoothedCR)** is one matrix computation — `<< 1` second.
+  Use it for routine inference once you trust the point estimate.
+- **Subsampling (smoothedSubsamplingCR)** is `numSubsamples` independent
+  optimisations — minutes, not seconds. Use it when:
+  - the sandwich's Hessian is ill-conditioned (PD warning fires);
+  - the dataset is small and asymptotic Wald intervals are suspect;
+  - you want non-symmetric (skewed) intervals or want to corroborate
+    the sandwich with an alternative.
+- For very small `n`, neither is rigorous — consider a Bayesian
+  posterior over β instead.
+
 ## 5. Recommendation
 
 For this codebase, given that almost all interesting MSE problems have
