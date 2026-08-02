@@ -1,0 +1,4 @@
+# Tested versions (examples/.venv, Python 3.12, CUDA torch wheel):
+numpy==2.4.6
+torch==2.12.1
+highspy==1.14.0

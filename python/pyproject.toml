@@ -1,0 +1,13 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "msegpu"
+version = "1.0.0"
+description = "GPU maximization + confidence regions for the Maximum Score Estimator (Fox pairwise matching games)"
+requires-python = ">=3.10"
+dependencies = ["numpy", "torch", "highspy"]
+
+[tool.setuptools.packages.find]
+include = ["msegpu*"]
