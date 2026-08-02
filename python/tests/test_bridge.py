@@ -93,6 +93,72 @@ def test_module_invocation():
           r.returncode == 0 and res["ok"] is True, r.stderr[-200:])
 
 
+K4 = _data.fixture("k4.dataArray.csv")
+K4G = _data.fixture("k4.groupIDs.csv")
+
+
+def test_cr_requires_groupids():
+    code, res = run(["--task", "cr", "--method", "subsampling", "--data", K4])
+    check("cr without --groupids -> ok:false",
+          code == 1 and res["ok"] is False and "groupids" in res["error"])
+
+
+def test_cr_subsampling_contract():
+    code, res = run(["--task", "cr", "--method", "subsampling",
+                     "--data", K4, "--groupids", K4G,
+                     "--options",
+                     '{"ss_size": 1, "B": 4, "gens": 40,'
+                     ' "spot_checks": 0, "seed": 3}'])
+    k = 4
+    sym = np.asarray(res.get("symmetric_ci", []))
+    check("cr subsampling on k4: intervals kx2 finite, estimates CSV written",
+          code == 0 and res["ok"] is True and sym.shape == (k, 2)
+          and np.all(np.isfinite(sym)) and "estimates" not in res
+          and os.path.exists(res["estimates_csv"]),
+          f"(sym shape={sym.shape})")
+
+
+def test_cr_smoothed_contract():
+    code, res = run(["--task", "cr", "--method", "smoothed",
+                     "--data", K4, "--groupids", K4G,
+                     "--options",
+                     '{"ss_size": 1, "B": 3, "starts": 4, "steps": 40,'
+                     ' "seed": 3}'])
+    sym = np.asarray(res.get("symmetric_ci", []))
+    check("cr smoothed on k4: intervals kx2 finite",
+          code == 0 and res["ok"] is True and sym.shape == (4, 2)
+          and np.all(np.isfinite(sym)))
+
+
+def test_cr_cjn_contract():
+    code, res = run(["--task", "cr", "--method", "cjn",
+                     "--data", K4, "--groupids", K4G,
+                     "--options",
+                     '{"B": 4, "bw": 1.0, "make_pos_def": true, "seed": 3}'])
+    cr = np.asarray(res.get("cr", []))
+    check("cr cjn on k4: cr kx2 finite, H present",
+          code == 0 and res["ok"] is True and cr.shape == (4, 2)
+          and np.all(np.isfinite(cr))
+          and np.asarray(res["H"]).shape == (4, 4))
+
+
+def test_cr_full25_smoke():
+    dpath = os.path.join(_data.EXAMPLES, "full25.dataArray.csv")
+    gpath = os.path.join(_data.EXAMPLES, "full25.groupIDs.csv")
+    if not (os.path.exists(dpath) and os.path.exists(gpath)):
+        print("[SKIP] full25 CSVs not found — cjn smoke skipped")
+        return
+    code, res = run(["--task", "cr", "--method", "cjn",
+                     "--data", dpath, "--groupids", gpath,
+                     "--options",
+                     '{"B": 8, "bw": 1.0, "make_pos_def": true,'
+                     ' "point_beta": [3.83345894927859, 2.9240294824446744]}'])
+    cr = np.asarray(res.get("cr", []))
+    check("cr cjn full25 smoke: 2x2 finite intervals",
+          code == 0 and res["ok"] is True and cr.shape == (2, 2)
+          and np.all(np.isfinite(cr)))
+
+
 if __name__ == "__main__":
     test_list()
     test_maximize_exact()
@@ -100,6 +166,11 @@ if __name__ == "__main__":
     test_unknown_algo_is_error_json()
     test_unknown_option_is_error_json()
     test_module_invocation()
+    test_cr_requires_groupids()
+    test_cr_subsampling_contract()
+    test_cr_smoothed_contract()
+    test_cr_cjn_contract()
+    test_cr_full25_smoke()
     print()
     if failures:
         print(f"{len(failures)} FAILED: {failures}")
