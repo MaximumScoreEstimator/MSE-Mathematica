@@ -13,7 +13,7 @@ Draw n scrambled-Sobol points in the box, score them all in fp32 (chunked
 ## Usage
 
 ```sh
-./.venv/bin/python allalgos/sobol.py data.csv [--groupids g.csv] \
+../examples/.venv/bin/python -m msegpu.allalgos.sobol data.csv [--groupids g.csv] \
     [--n 131072] [--box -10 10]
 ```
 

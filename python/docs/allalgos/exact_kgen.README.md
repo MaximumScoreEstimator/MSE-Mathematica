@@ -23,7 +23,7 @@ arrangement is a polyhedron with a vertex). So:
 ## Usage
 
 ```sh
-./.venv/bin/python allalgos/exact_kgen.py data.csv [--groupids g.csv] \
+../examples/.venv/bin/python -m msegpu.allalgos.exact_kgen data.csv [--groupids g.csv] \
     [--margin 3] [--max-candidates 2e8]
 ```
 

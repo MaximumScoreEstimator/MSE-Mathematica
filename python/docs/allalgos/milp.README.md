@@ -34,7 +34,7 @@ data).
 ## Usage
 
 ```sh
-./.venv/bin/python allalgos/milp.py data.csv [--groupids g.csv] \
+../examples/.venv/bin/python -m msegpu.allalgos.milp data.csv [--groupids g.csv] \
     [--box -10 10] [--time-limit 60] [--eps 0] [--write-mps out.mps]
 ```
 

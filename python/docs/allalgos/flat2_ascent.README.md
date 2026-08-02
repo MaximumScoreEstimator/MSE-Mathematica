@@ -28,7 +28,7 @@ recommended production heuristic for k = 4–10.
 ## Usage
 
 ```sh
-./.venv/bin/python allalgos/flat2_ascent.py data.csv [--groupids g.csv] \
+../examples/.venv/bin/python -m msegpu.allalgos.flat2_ascent data.csv [--groupids g.csv] \
     [--starts 8] [--flats 30] [--box -10 10]
 ```
 

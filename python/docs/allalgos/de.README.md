@@ -17,7 +17,7 @@ re-scored in fp64.
 ## Usage
 
 ```sh
-./.venv/bin/python allalgos/de.py data.csv [--groupids g.csv] \
+../examples/.venv/bin/python -m msegpu.allalgos.de data.csv [--groupids g.csv] \
     [--box -10 10] [--pop 128] [--gens 300]
 ```
 

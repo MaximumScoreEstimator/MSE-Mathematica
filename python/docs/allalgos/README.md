@@ -20,8 +20,8 @@ golden fixtures).
 ## Common CLI
 
 ```sh
-cd MSE-Mathematica/examples
-./.venv/bin/python allalgos/<algo>.py <dataArray.csv> [--groupids g.csv] [options]
+cd MSE-Mathematica/python
+../examples/.venv/bin/python -m msegpu.allalgos.<algo> <dataArray.csv> [--groupids g.csv] [options]
 ```
 
 Every module also exposes `solve(A, **options) -> dict(best_count,
@@ -91,8 +91,8 @@ synthetic markets with a planted β\* per k, certified optima documented in
 ## Testing
 
 ```sh
-./.venv/bin/python allalgos/test_allalgos.py    # 32 checks vs certified anchors
-./.venv/bin/python allalgos/test_fixtures.py    # 45 checks on the k=1..5 datasets
+../examples/.venv/bin/python tests/test_allalgos.py    # 32 checks vs certified anchors
+../examples/.venv/bin/python tests/test_fixtures.py    # 48 checks on the k=1..5 datasets
 ```
 
 The suites pin every algorithm against certified optima, verify

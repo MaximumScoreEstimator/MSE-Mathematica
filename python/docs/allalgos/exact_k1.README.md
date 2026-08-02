@@ -21,7 +21,7 @@ a plain fp64 re-score reproduces the certified count.
 ## Usage
 
 ```sh
-./.venv/bin/python allalgos/exact_k1.py data.csv [--groupids g.csv] [--margin 3]
+../examples/.venv/bin/python -m msegpu.allalgos.exact_k1 data.csv [--groupids g.csv] [--margin 3]
 ```
 
 Output fields: `certified` (always True), `fp64_best`,

@@ -25,7 +25,7 @@ piecewise-constant landscape helps pruning.
 ## Usage
 
 ```sh
-./.venv/bin/python allalgos/bnb.py data.csv [--groupids g.csv] \
+../examples/.venv/bin/python -m msegpu.allalgos.bnb data.csv [--groupids g.csv] \
     [--box -10 10] [--max-nodes 1000000] [--batch 2048]
 ```
 

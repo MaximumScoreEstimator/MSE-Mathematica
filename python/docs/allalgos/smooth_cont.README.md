@@ -20,7 +20,7 @@ searches (`line_ascent` moves) and fp64 re-scored.
 ## Usage
 
 ```sh
-./.venv/bin/python allalgos/smooth_cont.py data.csv [--groupids g.csv] \
+../examples/.venv/bin/python -m msegpu.allalgos.smooth_cont data.csv [--groupids g.csv] \
     [--starts 64] [--steps 250] [--box -10 10]
 ```
 

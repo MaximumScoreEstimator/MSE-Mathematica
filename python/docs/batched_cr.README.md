@@ -39,7 +39,8 @@ reuse a known one); market membership comes from the groupIDs file.
 ## Usage
 
 ```sh
-./.venv/bin/python batched_cr.py full25.dataArray.csv full25.groupIDs.csv \
+cd MSE-Mathematica/python
+../examples/.venv/bin/python -m msegpu.batched_cr ../examples/full25.dataArray.csv ../examples/full25.groupIDs.csv \
     --method all --ss-size 12 --B 200 --level 0.95 --make-pos-def --out full25cr
 ```
 
@@ -53,7 +54,7 @@ Key options: `--asymptotics nests|coalitions`, `--pop/--gens` (DE),
 
 ## Validation
 
-`test_batched_cr.py` (12 checks): type-1 quantiles against hand values;
+`test_batched_cr.py` (15 checks): type-1 quantiles against hand values;
 deterministic subsample masks; **all spot-checked replications match the
 certified exact subsample optima**; interval shapes/normalizations mirror
 the Mathematica formulas; bandwidth formula matches

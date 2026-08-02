@@ -21,7 +21,7 @@ one line at a time.
 ## Usage
 
 ```sh
-./.venv/bin/python allalgos/line_ascent.py data.csv [--groupids g.csv] \
+../examples/.venv/bin/python -m msegpu.allalgos.line_ascent data.csv [--groupids g.csv] \
     [--starts 16] [--rounds 40] [--box -10 10]
 ```
 

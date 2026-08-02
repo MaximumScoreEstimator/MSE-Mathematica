@@ -8,7 +8,7 @@ Ready-to-run inputs for every algorithm in this folder, one pair per k:
 Regenerate everything deterministically with
 
 ```sh
-./.venv/bin/python allalgos/make_datasets.py
+../examples/.venv/bin/python -m msegpu.allalgos.make_datasets
 ```
 
 which also writes the source `.dat` files (`import/synth_k<k>.dat`, precomp
@@ -47,7 +47,7 @@ kgen certifies **85**; flat2_ascent and bnb reach 85, DE 84, MILP 83.
 ## Validation
 
 ```sh
-./.venv/bin/python allalgos/test_fixtures.py
+../examples/.venv/bin/python tests/test_fixtures.py
 ```
 
 checks, per k: files/shapes/groupIDs, planted signal present (> 55% at β\*),
@@ -58,7 +58,7 @@ rescore-consistent betas.
 ## Example runs
 
 ```sh
-./.venv/bin/python allalgos/exact_k1.py    allalgos/k1.dataArray.csv --groupids allalgos/k1.groupIDs.csv
-./.venv/bin/python allalgos/exact_kgen.py  allalgos/k4.dataArray.csv --groupids allalgos/k4.groupIDs.csv
-./.venv/bin/python allalgos/flat2_ascent.py allalgos/k5.dataArray.csv --groupids allalgos/k5.groupIDs.csv
+../examples/.venv/bin/python -m msegpu.allalgos.exact_k1    tests/data/k1.dataArray.csv --groupids tests/data/k1.groupIDs.csv
+../examples/.venv/bin/python -m msegpu.allalgos.exact_kgen  tests/data/k4.dataArray.csv --groupids tests/data/k4.groupIDs.csv
+../examples/.venv/bin/python -m msegpu.allalgos.flat2_ascent tests/data/k5.dataArray.csv --groupids tests/data/k5.groupIDs.csv
 ```

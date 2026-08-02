@@ -22,7 +22,7 @@ O(L⁴)); `--paranoid` adds an O(L⁴) GEMM-shaped pass.
 ## Usage
 
 ```sh
-./.venv/bin/python allalgos/exact_k3.py data.csv [--groupids g.csv] \
+../examples/.venv/bin/python -m msegpu.allalgos.exact_k3 data.csv [--groupids g.csv] \
     [--margin 5] [--paranoid]
 ```
 

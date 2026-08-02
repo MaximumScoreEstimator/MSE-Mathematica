@@ -25,7 +25,7 @@ maximizer with a bonus exploration trace.
 ## Usage
 
 ```sh
-./.venv/bin/python allalgos/mcmc_lte.py data.csv [--groupids g.csv] \
+../examples/.venv/bin/python -m msegpu.allalgos.mcmc_lte data.csv [--groupids g.csv] \
     [--box -10 10] [--chains 32] [--temps 8] [--iters 1500]
 ```
 

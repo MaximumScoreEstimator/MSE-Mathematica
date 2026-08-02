@@ -21,20 +21,20 @@ the proof sketch, and its one explicitly-stated numerical assumption (removed
 entirely by `--paranoid`); see `gpu_maxscore_algorithms.md` for the algorithm
 stack used at k = 2, step by step with code locations and complexity.
 
-## Files (all in `MSE-Mathematica/examples/`)
+## Files (paths relative to `MSE-Mathematica/`)
 
 | file | role |
 | --- | --- |
-| `export_dataArray.wls` | Mathematica → CSV exporter (dataArray, groupIDs, golden reference counts) |
-| `gpu_maxscore.py` | GPU maximizer, k = 2 exact: batch scorer, Sobol scan, differential evolution, certified enumeration |
-| `gpu_maxscore_k3.py` | k = 3 exact (noAttr == 4): plane-restriction recursion onto the k = 2 sweep, rational certification, `--paranoid` |
-| `build_dataarray.py` | Python dataArray builder from a precomp `.dat` (proven bitwise-equal to the Mathematica export on m1small) |
-| `test_gpu_maxscore.py` | k = 2 validation suite (16 tests) |
-| `test_gpu_maxscore_k3.py` | k = 3 validation suite (12 tests) |
-| `m12s4.*`, `m1s4.*` | k = 3 fixtures: `import/synth4attr.m12.dat` (66 ineqs) and `import/round1m1-1.small.4attr.dat` (1225 ineqs, market-1 data + seeded 4th distance) |
-| `allalgos/` | one-module-per-algorithm library for ANY k — exact enumerators (k1/k2/k3/generic), MILP (HiGHS), geometric branch-and-bound, VC subsample-exact, line/2-flat exact ascent, DE, Sobol, tempered MCMC, smoothing continuation — each with its own README; see `allalgos/README.md` |
-| `m1small.dataArray.csv`, `m1small.golden.csv`, `m1small.groupIDs.csv` | fixtures: `import/round1m1-1.small.xls.pre.dat` (market 1 only, 1225 inequalities) |
-| `full25.dataArray.csv`, `full25.golden.csv`, `full25.groupIDs.csv` | fixtures: `import/round1m1-1.xls.pre.dat` (25 markets, 30625 inequalities) |
+| `examples/export_dataArray.wls` | Mathematica → CSV exporter (dataArray, groupIDs, golden reference counts) |
+| `python/msegpu/gpu_maxscore.py` | GPU maximizer, k = 2 exact: batch scorer, Sobol scan, differential evolution, certified enumeration |
+| `python/msegpu/gpu_maxscore_k3.py` | k = 3 exact (noAttr == 4): plane-restriction recursion onto the k = 2 sweep, rational certification, `--paranoid` |
+| `python/msegpu/build_dataarray.py` | Python dataArray builder from a precomp `.dat` (proven bitwise-equal to the Mathematica export on m1small) |
+| `python/tests/test_gpu_maxscore.py` | k = 2 validation suite (19 checks) |
+| `python/tests/test_gpu_maxscore_k3.py` | k = 3 validation suite (12 checks) |
+| `examples/m12s4.*`, `examples/m1s4.*` | k = 3 fixtures: `import/synth4attr.m12.dat` (66 ineqs) and `import/round1m1-1.small.4attr.dat` (1225 ineqs, market-1 data + seeded 4th distance) |
+| `python/msegpu/allalgos/` | one-module-per-algorithm library for ANY k — exact enumerators (k1/k2/k3/generic), MILP (HiGHS), geometric branch-and-bound, VC subsample-exact, line/2-flat exact ascent, DE, Sobol, tempered MCMC, smoothing continuation — each with its own README; see `python/docs/allalgos/README.md` |
+| `examples/m1small.dataArray.csv`, `examples/m1small.golden.csv`, `examples/m1small.groupIDs.csv` | fixtures: `import/round1m1-1.small.xls.pre.dat` (market 1 only, 1225 inequalities) |
+| `examples/full25.dataArray.csv`, `examples/full25.golden.csv`, `examples/full25.groupIDs.csv` | fixtures: `import/round1m1-1.xls.pre.dat` (25 markets, 30625 inequalities) |
 
 ## Prerequisites
 
@@ -43,28 +43,29 @@ stack used at k = 2, step by step with code locations and complexity.
   needed). Falls back to CPU automatically if no GPU is present.
 - `wolframscript` on the PATH (only needed to export new datasets).
 
-Always use the venv interpreter: `./.venv/bin/python`, not system `python3`.
+Always use the venv interpreter: `../examples/.venv/bin/python` (run from
+`python/`), not system `python3`.
 
 ## Running
 
 ```sh
-cd /home/tchr/ApparentServices/MSE/MSE-Mathematica/examples
+cd /home/tchr/ApparentServices/MSE/MSE-Mathematica/python
 
 # validation suite (~30 s, must print ALL TESTS PASSED)
-./.venv/bin/python test_gpu_maxscore.py
+../examples/.venv/bin/python tests/test_gpu_maxscore.py
 
 # market 1: golden check + Sobol + DE + certified exact optimum (~4 s)
-./.venv/bin/python gpu_maxscore.py m1small.dataArray.csv \
-    --golden m1small.golden.csv --groupids m1small.groupIDs.csv
+../examples/.venv/bin/python -m msegpu.gpu_maxscore ../examples/m1small.dataArray.csv \
+    --golden ../examples/m1small.golden.csv --groupids ../examples/m1small.groupIDs.csv
 
 # k = 3 (noAttr == 4 dataArray): certified + airtight exact optimum
-./.venv/bin/python test_gpu_maxscore_k3.py               # k=3 suite (~1 min)
-./.venv/bin/python gpu_maxscore_k3.py m12s4.dataArray.csv --paranoid
-./.venv/bin/python gpu_maxscore_k3.py m1s4.dataArray.csv --paranoid --progress
+../examples/.venv/bin/python tests/test_gpu_maxscore_k3.py               # k=3 suite (~1 min)
+../examples/.venv/bin/python -m msegpu.gpu_maxscore_k3 ../examples/m12s4.dataArray.csv --paranoid
+../examples/.venv/bin/python -m msegpu.gpu_maxscore_k3 ../examples/m1s4.dataArray.csv --paranoid --progress
 
 # full 25 markets (~3.5 min, of which ~200 s is the exact sweep)
-./.venv/bin/python gpu_maxscore.py full25.dataArray.csv \
-    --golden full25.golden.csv --groupids full25.groupIDs.csv
+../examples/.venv/bin/python -m msegpu.gpu_maxscore ../examples/full25.dataArray.csv \
+    --golden ../examples/full25.golden.csv --groupids ../examples/full25.groupIDs.csv
 ```
 
 ### CLI options
@@ -94,9 +95,14 @@ cd /home/tchr/ApparentServices/MSE/MSE-Mathematica/examples
 ```sh
 cd /home/tchr/ApparentServices/MSE/MSE-Mathematica
 wolframscript -file examples/export_dataArray.wls import/round1m5-1.xls.pre.dat examples/m5
-./examples/.venv/bin/python examples/gpu_maxscore.py examples/m5.dataArray.csv \
-    --golden examples/m5.golden.csv --groupids examples/m5.groupIDs.csv
+cd python
+../examples/.venv/bin/python -m msegpu.gpu_maxscore ../examples/m5.dataArray.csv \
+    --golden ../examples/m5.golden.csv --groupids ../examples/m5.groupIDs.csv
 ```
+
+(Pure-Python alternative, no Mathematica kernel needed: `../examples/.venv/bin/python
+-m msegpu.build_dataarray ../import/round1m5-1.xls.pre.dat m5`, run from `python/` —
+proven bitwise-equal to the Mathematica export on m1small.)
 
 The exporter runs the canonical pipeline headless — `import[..., "precomp"]` →
 `Cineqmembers[mate]` → `CpayoffMatrix[payoffDM]` → `CdataArray[payoffMatrix,

@@ -24,7 +24,7 @@ O(N³) GEMM-shaped pass.
 ## Usage
 
 ```sh
-./.venv/bin/python allalgos/exact_k2.py data.csv [--groupids g.csv] \
+../examples/.venv/bin/python -m msegpu.allalgos.exact_k2 data.csv [--groupids g.csv] \
     [--margin 5] [--paranoid]
 ```
 

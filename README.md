@@ -84,3 +84,18 @@ Fox J. (2010). Identification in matching games. Quantitative Economics 1: 203â€
 ## The R version of this Library
 
 https://github.com/tatlchri/MSE-R
+
+## Python GPU toolkit (python/) and the gpumax.m bridge
+
+`python/msegpu` is a GPU-accelerated companion to the Mathematica library:
+certified-exact maximization (k <= 3 and generic k), 13 maximization
+algorithms with a shared CLI, and batched confidence regions (subsampling /
+smoothed / CJN cube-root bootstrap) that run all replications in one GPU
+batch. Setup and command reference: `python/README.md`.
+
+From a notebook, load the bridge (after mse.m, optional â€” requires the venv):
+
+    Get["gpumax.m", Path -> directory];
+    gpuSelfTest[]
+    gpuMaximize[dataArray, "exact"]
+    gpuCR[dataArray, groupIDs, "subsampling", "B" -> 200, "ssSize" -> 12]

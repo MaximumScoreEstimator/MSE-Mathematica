@@ -29,7 +29,7 @@ the statistical noise floor is free.
 ## Usage
 
 ```sh
-./.venv/bin/python allalgos/vc_subsample.py data.csv [--groupids g.csv] \
+../examples/.venv/bin/python -m msegpu.allalgos.vc_subsample data.csv [--groupids g.csv] \
     [--m 400] [--B 8] [--delta 0.05]
 ```
 
