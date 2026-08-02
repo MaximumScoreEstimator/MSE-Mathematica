@@ -12,8 +12,8 @@ estimators — treat this as a global maximizer, not an inference engine.
 import numpy as np
 import torch
 
-import common
-import gpu_maxscore as gm
+from msegpu.allalgos import common
+from msegpu import gpu_maxscore as gm
 
 
 def solve(A, box=(-10.0, 10.0), chains=32, temps=8, iters=1500,

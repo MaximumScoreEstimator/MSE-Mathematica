@@ -1,8 +1,8 @@
 """Exact certified optimum for k = 2: line-arrangement sweep + rational
 verification (+ optional airtight paranoid filter). Thin driver over
 gpu_maxscore.enumerate_exact. See exact_k2.README.md."""
-import common
-import gpu_maxscore as gm
+from msegpu.allalgos import common
+from msegpu import gpu_maxscore as gm
 
 
 def solve(A, margin=5, paranoid=False, device=None, seed=0):

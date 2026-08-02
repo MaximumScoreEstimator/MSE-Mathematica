@@ -6,28 +6,27 @@ established by CROSS-METHOD AGREEMENT: the specialized certified solver
 (k <= 3) must equal the independent generic-k certified enumerator, and
 every non-certified method must stay <= the certified optimum.
 
-Run:  ./.venv/bin/python allalgos/test_fixtures.py
+Run:  ./.venv/bin/python test_fixtures.py
 """
 import os
 import sys
 
 import numpy as np
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
-sys.path.insert(0, os.path.dirname(HERE))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import _data  # noqa: E402  (adds python/ to sys.path)
 
-import gpu_maxscore as gm  # noqa: E402
-import common  # noqa: E402
-import exact_k1  # noqa: E402
-import exact_k2  # noqa: E402
-import exact_k3  # noqa: E402
-import exact_kgen  # noqa: E402
-import milp  # noqa: E402
-import bnb  # noqa: E402
-import de  # noqa: E402
-import flat2_ascent  # noqa: E402
-from make_datasets import SPECS  # noqa: E402  (beta*, sizes per k)
+from msegpu import gpu_maxscore as gm  # noqa: E402
+from msegpu.allalgos import common  # noqa: E402
+from msegpu.allalgos import exact_k1  # noqa: E402
+from msegpu.allalgos import exact_k2  # noqa: E402
+from msegpu.allalgos import exact_k3  # noqa: E402
+from msegpu.allalgos import exact_kgen  # noqa: E402
+from msegpu.allalgos import milp  # noqa: E402
+from msegpu.allalgos import bnb  # noqa: E402
+from msegpu.allalgos import de  # noqa: E402
+from msegpu.allalgos import flat2_ascent  # noqa: E402
+from msegpu.allalgos.make_datasets import SPECS  # noqa: E402 (beta*/k sizes)
 
 failures = []
 
@@ -40,8 +39,8 @@ def check(name, cond, detail=""):
 
 
 def test_fixture(k):
-    da = os.path.join(HERE, f"k{k}.dataArray.csv")
-    gi = os.path.join(HERE, f"k{k}.groupIDs.csv")
+    da = _data.fixture(f"k{k}.dataArray.csv")
+    gi = _data.fixture(f"k{k}.groupIDs.csv")
     check(f"k{k}: files exist", os.path.exists(da) and os.path.exists(gi))
     if not (os.path.exists(da) and os.path.exists(gi)):
         return

@@ -11,7 +11,7 @@ Contract for every algorithm module:
     best_beta  : list  -- point achieving best_count under plain scores()
   plus module-specific fields (certified, upper_bound, epsilon_bound, ...).
 
-Run:  ./.venv/bin/python allalgos/test_allalgos.py
+Run:  ./.venv/bin/python test_allalgos.py
 """
 import os
 import sys
@@ -19,30 +19,28 @@ import time
 
 import numpy as np
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-EX = os.path.dirname(HERE)
-sys.path.insert(0, HERE)
-sys.path.insert(0, EX)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import _data  # noqa: E402  (adds python/ to sys.path)
 
-import gpu_maxscore as gm  # noqa: E402
+from msegpu import gpu_maxscore as gm  # noqa: E402
 
-import common  # noqa: E402
-import sobol  # noqa: E402
-import de  # noqa: E402
-import exact_k1  # noqa: E402
-import exact_k2  # noqa: E402
-import exact_k3  # noqa: E402
-import exact_kgen  # noqa: E402
-import line_ascent  # noqa: E402
-import flat2_ascent  # noqa: E402
-import milp  # noqa: E402
-import bnb  # noqa: E402
-import mcmc_lte  # noqa: E402
-import smooth_cont  # noqa: E402
-import vc_subsample  # noqa: E402
+from msegpu.allalgos import common  # noqa: E402
+from msegpu.allalgos import sobol  # noqa: E402
+from msegpu.allalgos import de  # noqa: E402
+from msegpu.allalgos import exact_k1  # noqa: E402
+from msegpu.allalgos import exact_k2  # noqa: E402
+from msegpu.allalgos import exact_k3  # noqa: E402
+from msegpu.allalgos import exact_kgen  # noqa: E402
+from msegpu.allalgos import line_ascent  # noqa: E402
+from msegpu.allalgos import flat2_ascent  # noqa: E402
+from msegpu.allalgos import milp  # noqa: E402
+from msegpu.allalgos import bnb  # noqa: E402
+from msegpu.allalgos import mcmc_lte  # noqa: E402
+from msegpu.allalgos import smooth_cont  # noqa: E402
+from msegpu.allalgos import vc_subsample  # noqa: E402
 
-A2 = gm.load_dataarray(os.path.join(EX, "m1small.dataArray.csv"))
-A3 = gm.load_dataarray(os.path.join(EX, "m12s4.dataArray.csv"))
+A2 = gm.load_dataarray(_data.example("m1small.dataArray.csv"))
+A3 = gm.load_dataarray(_data.example("m12s4.dataArray.csv"))
 OPT2, OPT3 = 1203, 45
 
 failures = []
@@ -155,7 +153,7 @@ def test_vc_subsample():
 
 
 def test_per_market_reporting():
-    gids = np.loadtxt(os.path.join(EX, "m1small.groupIDs.csv"),
+    gids = np.loadtxt(_data.example("m1small.groupIDs.csv"),
                       delimiter=",", dtype=np.int64)
     res = de.solve(A2, seed=7)
     stats = common.market_table(A2, gids, res["best_beta"])

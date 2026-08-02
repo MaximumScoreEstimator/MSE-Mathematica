@@ -12,8 +12,8 @@ and the re-score are reported separately).
 """
 import numpy as np
 
-import common
-import gpu_maxscore as gm
+from msegpu.allalgos import common
+from msegpu import gpu_maxscore as gm
 
 
 def solve(A, box=(-10.0, 10.0), time_limit=60.0, eps=0.0, warm=True,

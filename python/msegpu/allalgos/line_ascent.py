@@ -9,8 +9,8 @@ method.  No global certificate.
 """
 import numpy as np
 
-import common
-import gpu_maxscore as gm
+from msegpu.allalgos import common
+from msegpu import gpu_maxscore as gm
 
 
 def _line_candidates(o, n, beta, d):

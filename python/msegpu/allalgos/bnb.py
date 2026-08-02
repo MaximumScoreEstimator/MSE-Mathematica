@@ -13,8 +13,8 @@ upper bound = certified gap.
 import numpy as np
 import torch
 
-import common
-import gpu_maxscore as gm
+from msegpu.allalgos import common
+from msegpu import gpu_maxscore as gm
 
 
 def solve(A, box=(-10.0, 10.0), max_nodes=1_000_000, batch=2048, warm=True,

@@ -1,7 +1,7 @@
 """Differential evolution, GPU-batched, plateau-friendly (any k).
 See de.README.md."""
-import common
-import gpu_maxscore as gm
+from msegpu.allalgos import common
+from msegpu import gpu_maxscore as gm
 
 
 def solve(A, box=(-10.0, 10.0), pop=128, gens=300, F=0.8, CR=0.9, seed=0,

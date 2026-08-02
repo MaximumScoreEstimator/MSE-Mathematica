@@ -11,7 +11,8 @@ Input contract (all algorithms):
 Every algorithm module exposes
     solve(A, **options) -> dict(best_count=int, best_beta=list, ...)
 where best_beta reproduces best_count under plain fp64 scoring, and a
-standard CLI:  python allalgos/<algo>.py <dataArray.csv> [--groupids g.csv].
+standard CLI:  python -m msegpu.allalgos.<algo> <dataArray.csv>
+    [--groupids g.csv].
 """
 import argparse
 import inspect
@@ -20,15 +21,9 @@ import sys
 import time
 
 import numpy as np
+import torch
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-EX = os.path.dirname(HERE)
-for _p in (HERE, EX):
-    if _p not in sys.path:
-        sys.path.insert(0, _p)
-
-import torch  # noqa: E402
-import gpu_maxscore as gm  # noqa: E402
+from msegpu import gpu_maxscore as gm
 
 
 def load(dataarray, groupids=None):

@@ -1,8 +1,8 @@
 """Exact certified optimum for k = 3: plane-restriction recursion onto the
 k = 2 sweep (+ optional airtight paranoid filter). Thin driver over
 gpu_maxscore_k3.enumerate_exact_k3. See exact_k3.README.md."""
-import common
-import gpu_maxscore_k3 as g3
+from msegpu.allalgos import common
+from msegpu import gpu_maxscore_k3 as g3
 
 
 def solve(A, margin=5, paranoid=False, device=None, seed=0):

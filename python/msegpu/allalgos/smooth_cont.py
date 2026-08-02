@@ -13,9 +13,9 @@ maximizeSmoothed (smoothed.m).  No certificate.
 import numpy as np
 import torch
 
-import common
-import gpu_maxscore as gm
-import line_ascent
+from msegpu.allalgos import common
+from msegpu import gpu_maxscore as gm
+from msegpu.allalgos import line_ascent
 
 
 def solve(A, starts=64, steps=250, ladder=(3.0, 1.0, 0.3, 0.1, 0.03),

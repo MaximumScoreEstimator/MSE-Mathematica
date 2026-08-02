@@ -13,7 +13,7 @@ from fractions import Fraction
 
 import numpy as np
 
-import common
+from msegpu.allalgos import common
 
 
 def solve(A, margin=3, seed=0, device=None):

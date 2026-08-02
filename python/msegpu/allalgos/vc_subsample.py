@@ -15,10 +15,10 @@ re-scored on the FULL data and the best is returned.
 """
 import numpy as np
 
-import common
-import gpu_maxscore as gm
-import gpu_maxscore_k3 as g3
-import flat2_ascent
+from msegpu.allalgos import common
+from msegpu import gpu_maxscore as gm
+from msegpu import gpu_maxscore_k3 as g3
+from msegpu.allalgos import flat2_ascent
 
 
 def epsilon_bound(m, k, delta):

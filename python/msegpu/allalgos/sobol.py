@@ -1,6 +1,6 @@
 """Scrambled-Sobol quasi-random scan (any k). See sobol.README.md."""
-import common
-import gpu_maxscore as gm
+from msegpu.allalgos import common
+from msegpu import gpu_maxscore as gm
 
 
 def solve(A, n=1 << 17, box=(-10.0, 10.0), seed=0, top=64, device=None):

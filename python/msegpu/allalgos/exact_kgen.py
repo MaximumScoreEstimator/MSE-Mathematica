@@ -16,8 +16,8 @@ from math import comb
 import numpy as np
 import torch
 
-import common
-import gpu_maxscore as gm
+from msegpu.allalgos import common
+from msegpu import gpu_maxscore as gm
 
 
 def _fraction_solve(M, rhs):

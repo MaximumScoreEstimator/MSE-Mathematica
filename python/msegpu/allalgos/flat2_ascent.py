@@ -11,8 +11,8 @@ k > 2.
 """
 import numpy as np
 
-import common
-import gpu_maxscore as gm
+from msegpu.allalgos import common
+from msegpu import gpu_maxscore as gm
 
 
 def _flat_move(A, o, n, w1, beta, u, v, device):
@@ -49,7 +49,7 @@ def solve(A, starts=8, flats=30, box=(-10.0, 10.0), seed=0, device=None):
     o, n = A[:, 0], A[:, 1:]
     k = n.shape[1]
     if k == 1:  # no 2-flats in a 1-D space: the exact 1-D solver IS the move
-        import exact_k1
+        from msegpu.allalgos import exact_k1
         res = exact_k1.solve(A)
         return {"best_count": res["best_count"],
                 "best_beta": res["best_beta"], "n_moves": 1, "starts": 1,
