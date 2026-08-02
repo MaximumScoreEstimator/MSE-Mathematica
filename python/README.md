@@ -20,4 +20,13 @@ No install step is needed to run: every command below is executed from this
     ../examples/.venv/bin/python tests/test_batched_cr.py        # 13 checks
     ../examples/.venv/bin/python tests/test_bridge.py            # bridge JSON contract
 
+## Known environment quirk
+
+On some CUDA setups (observed: RTX 3060 laptop, torch 2.12.1), the
+`msegpu.bridge` subprocess can print `free(): double free detected in
+tcache 2` to stderr during Python interpreter/CUDA-context teardown,
+*after* the result JSON has already been written. Results and exit
+codes are unaffected; `gpumax.m`'s `gpuRun` reads the JSON before this
+message can matter, so it's safe to ignore.
+
 (Completed in a later task: algorithm table, bridge spec, was→is path table.)
