@@ -63,6 +63,7 @@ projects/*
 .venv/
 __pycache__/
 *.pyc
+.superpowers/
 ```
 
 - [ ] **Step 4: Verify the index is clean**
