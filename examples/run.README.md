@@ -53,6 +53,18 @@ Expected certified optimum in the comment (see `allalgos/DATA.README.md`).
 ./.venv/bin/python gpu_maxscore_k3.py m12s4.dataArray.csv --paranoid                                                   # 45/66 airtight, ~5 s
 ```
 
+## Batched confidence regions (subsampling / smoothed / CJN bootstrap)
+
+```sh
+./.venv/bin/python test_batched_cr.py                                          # 12 checks, ~3 min
+./.venv/bin/python batched_cr.py full25.dataArray.csv full25.groupIDs.csv \
+    --method all --ss-size 12 --B 200 --make-pos-def --out full25cr            # all three CRs
+./.venv/bin/python batched_cr.py full25.dataArray.csv full25.groupIDs.csv \
+    --method subsampling --B 500 --spot-checks 0                               # fast, no exact spot-checks
+```
+
+Needs multi-market data (use full25, not m1small). See `batched_cr.README.md`.
+
 ## Regenerating data
 
 ```sh
