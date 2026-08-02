@@ -40,7 +40,7 @@ import time
 import numpy as np
 import torch
 
-import gpu_maxscore as gm
+from msegpu import gpu_maxscore as gm
 
 CHUNK_ELEMS = 48 << 20  # budget for (N x candidate-chunk) intermediates
 
@@ -102,7 +102,7 @@ def _point_estimate(A, box, seed, device):
     if k == 2:
         return gm.enumerate_exact(A, device=device)["best_beta"]
     if k == 3:
-        import gpu_maxscore_k3 as g3
+        from msegpu import gpu_maxscore_k3 as g3
         return g3.enumerate_exact_k3(A, device=device)["best_beta"]
     return gm.de_maximize(A, box=box, seed=seed, device=device)["best_beta"]
 
@@ -313,7 +313,7 @@ def subsampling_cr(A, gids, ss_size=12, B=200, level=0.95,
             if k == 2:
                 ex = gm.enumerate_exact(subA, device=device)
             else:
-                import gpu_maxscore_k3 as g3
+                from msegpu import gpu_maxscore_k3 as g3
                 ex = g3.enumerate_exact_k3(subA, device=device)
             spot_total += 1
             if ex["best_count"] == counts[b]:

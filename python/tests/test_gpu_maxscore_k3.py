@@ -13,12 +13,12 @@ import sys
 
 import numpy as np
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-IMP = os.path.join(HERE, "..", "import")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import _data  # noqa: E402  (adds python/ to sys.path)
 
-import gpu_maxscore as gm  # noqa: E402
-import gpu_maxscore_k3 as g3  # noqa: E402
-from build_dataarray import build_dataarray  # noqa: E402
+from msegpu import gpu_maxscore as gm  # noqa: E402
+from msegpu import gpu_maxscore_k3 as g3  # noqa: E402
+from msegpu.build_dataarray import build_dataarray  # noqa: E402
 
 failures = []
 
@@ -31,16 +31,17 @@ def check(name, cond, detail=""):
 
 
 def test_builder_reproduces_mathematica():
-    A, _ = build_dataarray(os.path.join(IMP, "round1m1-1.small.xls.pre.dat"))
-    M = gm.load_dataarray(os.path.join(HERE, "m1small.dataArray.csv"))
+    A, _ = build_dataarray(os.path.join(_data.REPO, "import",
+                                        "round1m1-1.small.xls.pre.dat"))
+    M = gm.load_dataarray(_data.example("m1small.dataArray.csv"))
     check("python builder == Mathematica dataArray (bitwise, in order)",
           A.shape == M.shape and bool((A == M).all()),
           f"({int((A == M).all(axis=1).sum())}/{len(M)} rows identical)")
 
 
 def test_m1s4_extends_m1small():
-    A4 = gm.load_dataarray(os.path.join(HERE, "m1s4.dataArray.csv"))
-    M = gm.load_dataarray(os.path.join(HERE, "m1small.dataArray.csv"))
+    A4 = gm.load_dataarray(_data.example("m1s4.dataArray.csv"))
+    M = gm.load_dataarray(_data.example("m1small.dataArray.csv"))
     check("m1s4 columns 1-3 == Mathematica m1small export (bitwise)",
           A4.shape == (1225, 4) and bool((A4[:, :3] == M).all()))
 
@@ -128,7 +129,7 @@ def _brute_k3_fp64(A):
 
 
 def test_enum_k3_on_real_fixture():
-    A = gm.load_dataarray(os.path.join(HERE, "m12s4.dataArray.csv"))
+    A = gm.load_dataarray(_data.example("m12s4.dataArray.csv"))
     res = g3.enumerate_exact_k3(A)
     brute = _brute_k3_fp64(A)
     check("plane-sweep == independent brute vertex enumeration",
@@ -143,7 +144,7 @@ def test_enum_k3_on_real_fixture():
 
 
 def test_paranoid_k3_on_real_fixture():
-    A = gm.load_dataarray(os.path.join(HERE, "m12s4.dataArray.csv"))
+    A = gm.load_dataarray(_data.example("m12s4.dataArray.csv"))
     std = g3.enumerate_exact_k3(A)
     par = g3.enumerate_exact_k3(A, paranoid=True)
     check("k=3 paranoid confirms standard result",
@@ -156,7 +157,7 @@ def test_paranoid_k3_on_real_fixture():
 
 
 def test_search_methods_bounded_by_exact_k3():
-    A = gm.load_dataarray(os.path.join(HERE, "m12s4.dataArray.csv"))
+    A = gm.load_dataarray(_data.example("m12s4.dataArray.csv"))
     exact = g3.enumerate_exact_k3(A)["best_count"]
     sob = gm.sobol_scan(A, n=1 << 14, seed=7)
     de = gm.de_maximize(A, seed=7)

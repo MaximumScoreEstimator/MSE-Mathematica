@@ -14,11 +14,13 @@ import sys
 
 import numpy as np
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-DATA = os.path.join(HERE, "m1small.dataArray.csv")
-GOLDEN = os.path.join(HERE, "m1small.golden.csv")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import _data  # noqa: E402  (adds python/ to sys.path)
 
-import gpu_maxscore as gm  # noqa: E402  (module under test)
+from msegpu import gpu_maxscore as gm  # noqa: E402  (module under test)
+
+DATA = _data.example("m1small.dataArray.csv")
+GOLDEN = _data.example("m1small.golden.csv")
 
 failures = []
 

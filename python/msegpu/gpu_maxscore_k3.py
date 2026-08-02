@@ -29,7 +29,7 @@ from fractions import Fraction
 import numpy as np
 import torch
 
-from gpu_maxscore import (PAR_ABS, get_device, load_dataarray,
+from msegpu.gpu_maxscore import (PAR_ABS, get_device, load_dataarray,
                           scores, sobol_scan, de_maximize, per_market_stats,
                           _sweep_pass, _pair_chunks, _bound_chunk_target)
 

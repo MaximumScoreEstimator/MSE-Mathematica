@@ -18,14 +18,14 @@ import sys
 
 import numpy as np
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, HERE)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import _data  # noqa: E402  (adds python/ to sys.path)
 
-import gpu_maxscore as gm  # noqa: E402
-import batched_cr as bc  # noqa: E402
+from msegpu import gpu_maxscore as gm  # noqa: E402
+from msegpu import batched_cr as bc  # noqa: E402
 
-A = gm.load_dataarray(os.path.join(HERE, "full25.dataArray.csv"))
-GIDS = np.loadtxt(os.path.join(HERE, "full25.groupIDs.csv"),
+A = gm.load_dataarray(_data.example("full25.dataArray.csv"))
+GIDS = np.loadtxt(_data.example("full25.groupIDs.csv"),
                   delimiter=",", dtype=np.int64)
 BHAT = [3.83345894927859, 2.9240294824446744]   # certified interior optimum
 OPT = 29966
