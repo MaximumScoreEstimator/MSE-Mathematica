@@ -101,8 +101,8 @@ cd python
 ```
 
 (Pure-Python alternative, no Mathematica kernel needed: `../examples/.venv/bin/python
--m msegpu.build_dataarray ../import/round1m5-1.xls.pre.dat m5`, run from `python/` —
-proven bitwise-equal to the Mathematica export on m1small.)
+-m msegpu.build_dataarray ../import/round1m5-1.xls.pre.dat ../examples/m5`, run from
+`python/` — proven bitwise-equal to the Mathematica export on m1small.)
 
 The exporter runs the canonical pipeline headless — `import[..., "precomp"]` →
 `Cineqmembers[mate]` → `CpayoffMatrix[payoffDM]` → `CdataArray[payoffMatrix,

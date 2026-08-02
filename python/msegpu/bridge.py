@@ -96,7 +96,7 @@ def main(argv=None):
     args = ap.parse_args(argv)
 
     def emit(obj, code):
-        text = json.dumps(_jsonable(obj), indent=1)
+        text = json.dumps(_jsonable(obj), indent=1, allow_nan=False)
         if args.out:
             with open(args.out, "w") as f:
                 f.write(text)

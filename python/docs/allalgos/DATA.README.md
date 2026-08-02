@@ -12,7 +12,8 @@ Regenerate everything deterministically with
 ```
 
 which also writes the source `.dat` files (`import/synth_k<k>.dat`, precomp
-format, readable by the Mathematica importer and by `../build_dataarray.py`).
+format, readable by the Mathematica importer and by
+`../../msegpu/build_dataarray.py`).
 
 ## How they are built
 

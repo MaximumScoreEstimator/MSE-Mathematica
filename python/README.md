@@ -9,7 +9,10 @@ via `gpumax.m` (repo root) or directly from the command line.
     .venv/bin/pip install -r requirements.txt
 
 No install step is needed to run: every command below is executed from this
-`python/` directory, which puts `msegpu` on the import path.
+`python/` directory, which puts `msegpu` on the import path. Note that
+`pip install torch` pulls the CUDA-enabled Linux wheel by default (~2.5 GB
+download); the toolkit runs fine on CPU-only torch too, falling back
+automatically when no GPU is present.
 
 ## Tests
 
@@ -87,7 +90,7 @@ not `m1small`); see `python/docs/batched_cr.README.md`.
 
 ```sh
 ../examples/.venv/bin/python -m msegpu.allalgos.make_datasets                              # k=1..5 datasets (seeded, deterministic) -> tests/data/, ../import/
-../examples/.venv/bin/python -m msegpu.build_dataarray ../import/round1m5-1.xls.pre.dat m5  # any .dat -> CSVs, pure Python
+../examples/.venv/bin/python -m msegpu.build_dataarray ../import/round1m5-1.xls.pre.dat ../examples/m5  # any .dat -> CSVs, pure Python
 ```
 
 Same export via Mathematica (adds true golden reference counts), run from the

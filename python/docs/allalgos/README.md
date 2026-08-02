@@ -13,7 +13,8 @@ golden fixtures).
 
 - **dataArray CSV** — `numIneqs × noAttr` full-precision floats; column 1 is
   the attribute whose coefficient is fixed to 1. Produced by
-  `../export_dataArray.wls` (Mathematica) or `../build_dataarray.py`
+  `../../../examples/export_dataArray.wls` (Mathematica) or
+  `../../msegpu/build_dataarray.py`
   (pure Python, proven bitwise-equal to the Mathematica export).
 - **groupIDs CSV** (optional) — market id per row, for per-market stats.
 
@@ -61,10 +62,11 @@ best_beta, …)` for programmatic use; `best_beta` always reproduces
 
 ## Measured results (reference fixtures, RTX 3060 Laptop 6 GB)
 
-Fixtures: `../m1small.dataArray.csv` (1225×3, k=2, certified optimum
-**1203**, airtight) and `../m12s4.dataArray.csv` (66×4, k=3, certified
-optimum **45**, airtight). Every algorithm below reached the true optimum
-on both applicable fixtures — the differences are guarantees and time.
+Fixtures: `../../../examples/m1small.dataArray.csv` (1225×3, k=2, certified
+optimum **1203**, airtight) and `../../../examples/m12s4.dataArray.csv`
+(66×4, k=3, certified optimum **45**, airtight). Every algorithm below
+reached the true optimum on both applicable fixtures — the differences are
+guarantees and time.
 
 | module | m1small (k=2) | m12s4 (k=3) |
 | --- | --- | --- |
