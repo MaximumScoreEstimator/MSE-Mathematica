@@ -91,7 +91,8 @@ https://github.com/tatlchri/MSE-R
 certified-exact maximization (k <= 3 and generic k), 13 maximization
 algorithms with a shared CLI, and batched confidence regions (subsampling /
 smoothed / CJN cube-root bootstrap) that run all replications in one GPU
-batch. Setup and command reference: `python/README.md`.
+batch. Start with the end-to-end walkthrough in `USAGE.md`; setup and
+command reference: `python/README.md`.
 
 From a notebook, load the bridge (after mse.m, optional — requires the venv):
 

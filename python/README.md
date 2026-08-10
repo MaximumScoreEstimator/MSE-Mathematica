@@ -1,7 +1,8 @@
 # msegpu — GPU Maximum Score toolkit
 
 GPU maximization + confidence regions for the MSE. Callable from Mathematica
-via `gpumax.m` (repo root) or directly from the command line.
+via `gpumax.m` (repo root) or directly from the command line. New here?
+The task-oriented walkthrough is `../USAGE.md`; this file is the reference.
 
 ## Setup
 
